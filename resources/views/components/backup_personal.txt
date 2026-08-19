@@ -1,0 +1,210 @@
+<?php
+
+use Livewire\Component;
+
+new class extends Component {
+    public $personal = [];
+
+    public function mount()
+    {
+        //$response = Http::get("http://127.0.0.1:8005/api/personal/cumpleanios");
+        $this->personal = Cache::remember('personal_ait', now()->addMinutes(10), function () {
+            $response = Http::get('http://127.0.0.1:8005/api/personal/lista');
+            return $response->successful() ? $response->json() : [];
+        });
+    }
+};
+?>
+
+<div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        {{-- Buscador estilo Google --}}
+        <form class="flex-grow-1" style="max-width: 420px;" method="GET">
+            <div class="input-group search-google rounded-pill shadow-sm overflow-hidden"
+                style="border: 1px solid var(--ait-primary); background-color: white;">
+                <input class="form-control border-0 shadow-none ms-2" type="search" name="buscador" id="buscador-personal"
+                    placeholder="Buscar personal..." value="{{ request('buscador') }}">
+                <button class="text-white rounded-pill px-4 m-1" type="submit"
+                    style="background-color: var(--ait-primary);">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+        </form>
+
+        {{-- Paginación superior --}}
+        <nav>
+            <ul class="pagination pagination-dark pagin-border-dark gap-2 mb-0">
+                <li class="page-item">
+                    <a class="page-link rounded-circle" href="#!" aria-label="Anterior">
+                        <span aria-hidden="true">&laquo;</span>
+                        <span class="sr-only">Anterior</span>
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link rounded-circle" href="#!">1</a></li>
+                <li class="page-item"><a class="page-link rounded-circle" href="#!">2</a></li>
+                <li class="page-item disabled"><a class="page-link rounded-circle" href="#!">...</a></li>
+                <li class="page-item"><a class="page-link rounded-circle" href="#!">20</a></li>
+                <li class="page-item">
+                    <a class="page-link rounded-circle" href="#!" aria-label="Siguiente">
+                        <span aria-hidden="true">&raquo;</span>
+                        <span class="sr-only">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Contenido exclusivo de la vista personal (Debajo del Hero) -->
+    <div class="container-fluid personal-wrapper mb-4">
+        <div class="personal-grid">
+            <!-- Grid de Productos -->
+            <div class="personal-wrapper-grid">
+                <div class="row g-4">
+                    @foreach ($personal['personal'] as $persona)
+                    <!-- Tarjeta de Personal -->
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm position-relative"
+                            style="border-radius: 1.25rem; background-color: #ffffff; overflow: hidden; z-index: 1; transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;"
+                            onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'"
+                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(0,0,0,0.05)'">
+
+                            <!-- Header / Fondo oscuro superior -->
+                            <div style="height: 160px; background: var(--ait-primary); position: relative;">
+                            </div>
+
+                            <!-- Cuerpo de la tarjeta / Fondo blanco con borde superior redondeado -->
+                            <div class="bg-white position-relative w-100 d-flex flex-column align-items-center px-3 pb-4 h-100"
+                                style="border-radius: 35px 35px 0 0; margin-top: -35px; z-index: 2;">
+
+                                <!-- Foto de Perfil (Avatar) con borde grueso simulando corte -->
+                                <div class="position-relative" style="margin-top: -45px; z-index: 3;">
+                                    <div
+                                        style="background: #fff; border-radius: 50%; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                                        <img class="rounded-circle"
+                                            src="https://laravel.pixelstrap.com/cuba/assets/images/avtar/4.jpg"
+                                            alt="Perfil" style="width: 85px; height: 85px; object-fit: cover;">
+                                    </div>
+                                    <!-- Insignia de estado (Opcional) -->
+                                    <span
+                                        class="position-absolute bottom-0 end-0 rounded-circle border border-2 border-white"
+                                        style="width: 18px; height: 18px; background-color: #10b981; right: 8px !important; bottom: 8px !important;"></span>
+                                </div>
+
+                                <div class="d-flex flex-column p-3 pt-2 h-100 w-100 align-items-center text-center">
+                                    <!-- Nombre -->
+                                    <h5 class="mb-2 fw-bold text-uppercase w-100"
+                                        style="font-size: 1.05rem; color: var(--ait-navy)">
+                                         {{ $persona['ap_paterno']. ' ' . $persona['ap_materno'] . ' ' . $persona['nombres'] }}
+                                    </h5>
+                                    <!-- Cargo -->
+                                    <p class="mb-4 text-uppercase w-100" style="font-size: 0.80rem; color: #000000;">
+                                        {{ $persona['puesto'] }}
+                                    </p>
+                                    <!-- Interno -->
+                                    <div class="mb-4 w-100">
+                                        <h5 class="mb-0 fw-bold" style="color: #4a5568; font-size: 1.15rem;">
+                                            <i class="bi bi-telephone-fill me-1"></i>31030
+                                        </h5>
+                                        <small style="color: #8a9bbd; font-size: 0.9rem;">
+                                            Interno
+                                        </small>
+                                    </div>
+                                    <!-- Información -->
+                                    <div class="text-start mt-auto w-100" style="font-size: 0.85rem; color: #6c757d;">
+
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-envelope-fill me-2"></i>
+                                            <span>{{ $persona['email_inst'] }}</span>
+                                        </div>
+
+                                        <div class="d-flex align-items-start">
+                                            <i class="bi bi-house-door-fill me-2 mt-1"></i>
+                                            <span>
+                                                {{ $persona['oficina'] }} /
+                                                {{ $persona['area'] }}
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            {{-- <div class="modal fade" id="personalModal1" tabindex="-1" role="dialog"
+                                aria-labelledby="personalModal1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <div class="row w-100 align-items-center">
+                                                <div class="personal-img col-lg-6">
+                                                    <img class="img-fluid"
+                                                        src="{{ asset('assets/images/ecommerce/01.jpg') }}"
+                                                        alt="">
+                                                </div>
+                                                <div class="col-lg-6 text-start">
+                                                    <div class="personal-details">
+                                                        <a href="#!">Woman's Top</a>
+                                                        <div class="personal-info">$35.00<del>$50.00</del></div>
+                                                        <div class="personal-view">
+                                                            <h6 class="f-w-500">Detalles</h6>
+                                                            <p class="mb-0">Rock paper scissors women tank top
+                                                                high neck cotton top stylish women top.</p>
+                                                        </div>
+                                                        <div class="personal-tags">
+                                                            <ul class="common-flex">
+                                                                <li><button class="btn" type="button">M</button>
+                                                                </li>
+                                                                <li><button class="btn" type="button">L</button>
+                                                                </li>
+                                                                <li><button class="btn" type="button">Xl</button>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button class="btn-close" type="button" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> --}}
+                        </div>
+                    </div>
+                    @endforeach
+
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <div class="d-flex justify-content-end align-items-center">
+            <nav aria-label="Navegación de páginas (inferior)">
+                <ul class="pagination pagination-dark pagin-border-dark gap-2 mb-0">
+                    <li class="page-item">
+                        <a class="page-link rounded-circle" href="#!" aria-label="Anterior">
+                            <span aria-hidden="true">&laquo;</span>
+                            <span class="sr-only">Anterior</span>
+                        </a>
+                    </li>
+                    <li class="page-item active"><a class="page-link rounded-circle" href="#!">1</a></li>
+                    <li class="page-item"><a class="page-link rounded-circle" href="#!">2</a></li>
+                    <li class="page-item disabled"><a class="page-link rounded-circle" href="#!">...</a></li>
+                    <li class="page-item"><a class="page-link rounded-circle" href="#!">20</a></li>
+                    <li class="page-item">
+                        <a class="page-link rounded-circle" href="#!" aria-label="Siguiente">
+                            <span aria-hidden="true">&raquo;</span>
+                            <span class="sr-only">Siguiente</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <pre>
+        {{ json_encode($personal, JSON_PRETTY_PRINT) }}
+    </pre>
+</div>
